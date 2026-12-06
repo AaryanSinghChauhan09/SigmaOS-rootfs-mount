@@ -6,6 +6,7 @@
 //!   event add <id> <subject> [detail] [timestamp]
 //!   event list
 //!   stats
+//!   fstab list|plan|up|down [file]   fstab-driven mount operations
 //!
 //! Store location: `--store PATH`, `$SIGMAOS_ROOTFS_MOUNT_STORE`, else
 //! `$XDG_STATE_HOME/sigmaos/rootfs-mount.db`.
@@ -30,7 +31,8 @@ fn usage() -> ! {
          \x20 mount list\n\
          \x20 event add <id> <subject> [detail] [timestamp]\n\
          \x20 event list\n\
-         \x20 stats"
+         \x20 stats\n\
+         \x20 fstab list|plan|up|down [file]"
     );
     std::process::exit(2);
 }
@@ -148,6 +150,75 @@ fn main() -> ExitCode {
             }
             _ => usage(),
         },
+        "fstab" => {
+            let sub = rest.first().map(String::as_str).unwrap_or("plan");
+            if sub == "down" {
+                let target = rest.get(1).map(String::as_str).unwrap_or("/");
+                let status = match std::process::Command::new("umount").arg(target).status() {
+                    Ok(s) => s,
+                    Err(err) => return fail(format!("cannot run umount: {err}")),
+                };
+                if !status.success() {
+                    return fail(format!("umount failed for {target}"));
+                }
+            } else {
+                let file = rest.get(1).map(String::as_str).unwrap_or("/etc/fstab");
+                let text = match std::fs::read_to_string(file) {
+                    Ok(t) => t,
+                    Err(e) => return fail(format!("cannot read {file}: {e}")),
+                };
+                let entries = match rootfs_mount::fstab::parse(&text) {
+                    Ok(e) => e,
+                    Err(e) => return fail(e),
+                };
+                match sub {
+                    "list" => {
+                        for e in &entries {
+                            println!("{}", rootfs_mount::fstab::render(e).trim_end());
+                        }
+                    }
+                    "plan" => {
+                        for e in rootfs_mount::fstab::mount_order(&entries) {
+                            println!(
+                                "mount -t {} -o {} {} {}",
+                                e.fs_type, e.options, e.device, e.mount_point
+                            );
+                        }
+                    }
+                    "up" => {
+                        // Like `mount -a`: skip `noauto` entries, parents
+                        // first, fail fast on the first error.
+                        for e in rootfs_mount::fstab::mount_order(&entries) {
+                            if e.options.split(',').any(|o| o == "noauto") {
+                                continue;
+                            }
+                            println!("mounting {} on {}", e.device, e.mount_point);
+                            let status = match std::process::Command::new("mount")
+                                .args([
+                                    "-t",
+                                    &e.fs_type,
+                                    "-o",
+                                    &e.options,
+                                    &e.device,
+                                    &e.mount_point,
+                                ])
+                                .status()
+                            {
+                                Ok(s) => s,
+                                Err(err) => return fail(format!("cannot run mount: {err}")),
+                            };
+                            if !status.success() {
+                                return fail(format!(
+                                    "mount failed for {} on {}",
+                                    e.device, e.mount_point
+                                ));
+                            }
+                        }
+                    }
+                    _ => usage(),
+                }
+            }
+        }
         "stats" => {
             println!("mounts: {}", store.mount_count());
             println!("events: {}", store.event_count());

@@ -4,6 +4,10 @@
 //! Real implementation: mounts, events, validation, deterministic storage.
 //! Replaces the placeholder stub.
 
+#![forbid(unsafe_code)]
+
+pub mod fstab;
+
 use std::collections::BTreeMap;
 use std::fmt;
 
