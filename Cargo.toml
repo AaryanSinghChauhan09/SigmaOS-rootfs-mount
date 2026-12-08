@@ -3,7 +3,7 @@ name = "SigmaOS-rootfs-mount"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS rootfs-mount component - boot"
+description = "SigmaOS rootfs-mount component - backend dispatch"
 
 [lib]
 name = "rootfs_mount"
