@@ -1,5 +1,7 @@
 //! rootfs-mount — backend-dispatch library.
 #![forbid(unsafe_code)]
+pub mod fstab;
+
 use std::ffi::OsString;
 use std::path::PathBuf;
 use std::process::{Command, ExitStatus};
