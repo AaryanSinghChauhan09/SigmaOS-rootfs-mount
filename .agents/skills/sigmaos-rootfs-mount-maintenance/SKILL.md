@@ -1,6 +1,6 @@
 ---
 name: sigmaos-rootfs-mount-maintenance
-description: Maintain SigmaOS-rootfs-mount (system): rootfs mount component
+description: "Maintain SigmaOS-rootfs-mount (system): rootfs mount component"
 ---
 
 # SigmaOS-rootfs-mount Maintenance & Parity Skill
