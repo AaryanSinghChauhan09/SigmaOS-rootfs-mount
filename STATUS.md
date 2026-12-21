@@ -4,7 +4,7 @@
 
 ## 1. Current Working Status
 
-- **Description:** rootfs mount component
+- **Description:** rootfs-mount multicall CLI - backend dispatch over system tools
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `SigmaOS-rootfs-mount` · Version `0.1.0` · Kind `boot` · Category `Boot`
 - **Declared Maturity:** `Implemented` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No
