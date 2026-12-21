@@ -7,7 +7,7 @@ description = "rootfs-mount multicall CLI - backend dispatch over system tools"
 upstream = []
 
 [contract]
-provides = ["component"]
+provides = ["sigmaos-rootfs-mount"]
 depends_on = []
 
 [maturity]
