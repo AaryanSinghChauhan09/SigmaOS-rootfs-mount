@@ -1,6 +1,6 @@
 # SigmaOS-rootfs-mount
 
-- **Description:** rootfs mount component
+- **Description:** rootfs-mount multicall CLI - backend dispatch over system tools
 - **Language:** rust · **Maturity:** Implemented
 - **Implementation:** Rust crate — 3 source file(s), ~273 non-empty LOC
 - **Tests:** `tests/` present
