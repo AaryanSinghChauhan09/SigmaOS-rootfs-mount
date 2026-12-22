@@ -4,7 +4,7 @@ rootfs mount component
 
 ## Component contract
 
-- **Provides:** component
+- **Provides:** `sigmaos-rootfs-mount`
 - **Maturity:** Implemented
 - **Language:** rust
 
